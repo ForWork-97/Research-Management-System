@@ -1,0 +1,21 @@
+-- Step 1: Add the column as NULLABLE first
+ALTER TABLE faculty_researchers 
+ADD COLUMN created_by INT DEFAULT NULL 
+COMMENT 'References users.id - the user who created this faculty researcher';
+
+-- Step 2: Update existing records (assign to admin or specific user)
+UPDATE faculty_researchers 
+SET created_by = (SELECT id FROM users WHERE role = 'admin' LIMIT 1)
+WHERE created_by IS NULL;
+
+-- Step 3: Make column NOT NULL
+ALTER TABLE faculty_researchers 
+MODIFY COLUMN created_by INT NOT NULL;
+
+-- Step 4: Add foreign key constraint
+ALTER TABLE faculty_researchers 
+ADD CONSTRAINT fk_faculty_created_by 
+FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE;
+
+-- Step 5: Add index for performance
+CREATE INDEX idx_created_by ON faculty_researchers(created_by);
